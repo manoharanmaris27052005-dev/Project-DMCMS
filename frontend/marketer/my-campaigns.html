@@ -167,8 +167,9 @@
     <script>
 
         const user = JSON.parse(localStorage.getItem("user"));
+        const token = localStorage.getItem("token");
 
-        if (!user) {
+        if (!user || !token) {
             window.location.href = "../auth/login.html";
         }
 
@@ -177,15 +178,29 @@
 
         async function loadCampaigns() {
 
-            const res = await fetch(
-                `http://localhost:5001/api/marketer/campaigns/${marketerId}`
-            );
+            try {
 
-            const campaigns = await res.json();
+                const res = await fetch(
+                    `http://localhost:5001/api/marketer/campaigns/${marketerId}`,
+                    {
+                        headers: {
+                            "Authorization": `Bearer ${token}`,
+                            "Content-Type": "application/json"
+                        }
+                    }
+                );
 
-            console.log("Campaigns:", campaigns);
+                const campaigns = await res.json();
 
-            renderCampaigns(campaigns);
+                console.log("Campaigns:", campaigns);
+
+                renderCampaigns(campaigns || []);
+
+            } catch (err) {
+
+                console.error("Error loading campaigns", err);
+
+            }
 
         }
 

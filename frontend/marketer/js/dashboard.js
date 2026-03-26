@@ -5,12 +5,20 @@ window.location.href = "../auth/login.html";
 }
 
 const marketerId = user.id;
-
+const token = localStorage.getItem("token"); 
 
 async function loadDashboard(){
-
+console.log("User:", user);
+console.log("Token:", user.token);
 const res = await fetch(
-`http://localhost:5001/api/marketer/dashboard/${marketerId}`
+`http://localhost:5001/api/marketer/dashboard/${marketerId}`,
+
+{
+headers:{
+"Authorization": `Bearer ${token}`,
+"Content-Type": "application/json"
+}
+}
 );
 
 const data = await res.json();
