@@ -169,7 +169,7 @@
         }
 
         .modern-table tbody td:nth-child(4) {
-            color: #8b5cf6;
+            color: #ef4444;
             font-weight: 600;
         }
 
@@ -179,7 +179,7 @@
         }
 
         .modern-table tbody td:nth-child(6) {
-            color: #ec4899;
+            color: #6366f1;
             font-weight: 600;
         }
 
@@ -229,53 +229,15 @@
 
         <!-- Stats Cards -->
 
-        <div class="row g-3">
+        <!-- Total + Status Cards -->
+
+        <div class="row g-3 mb-3">
 
             <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                 <div class="card stat-card card-blue p-3">
                     <i class="fa fa-bullhorn card-icon"></i>
                     <div class="stat-title">Total Campaigns</div>
                     <div class="stat-value" id="totalCampaigns">0</div>
-                </div>
-            </div>
-
-            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
-                <div class="card stat-card card-green p-3">
-                    <i class="fa fa-eye card-icon"></i>
-                    <div class="stat-title">Views</div>
-                    <div class="stat-value" id="views">0</div>
-                </div>
-            </div>
-
-            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
-                <div class="card stat-card card-orange p-3">
-                    <i class="fa fa-mouse-pointer card-icon"></i>
-                    <div class="stat-title">Clicks</div>
-                    <div class="stat-value" id="clicks">0</div>
-                </div>
-            </div>
-
-            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
-                <div class="card stat-card card-purple p-3">
-                    <i class="fa fa-user-plus card-icon"></i>
-                    <div class="stat-title">Leads</div>
-                    <div class="stat-value" id="leads">0</div>
-                </div>
-            </div>
-
-            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
-                <div class="card stat-card card-pink p-3">
-                    <i class="fa fa-chart-line card-icon"></i>
-                    <div class="stat-title">Conversions</div>
-                    <div class="stat-value" id="conversions">0</div>
-                </div>
-            </div>
-
-            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
-                <div class="card stat-card card-cyan p-3">
-                    <i class="fa fa-heart card-icon"></i>
-                    <div class="stat-title">Likes</div>
-                    <div class="stat-value" id="likes">0</div>
                 </div>
             </div>
 
@@ -314,6 +276,99 @@
         </div>
 
 
+        <!-- Facebook Analytics -->
+
+        <h5 class="fw-bold mt-4 mb-3">
+            📘 Facebook Analytics
+        </h5>
+
+        <div class="row g-3">
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <div class="card stat-card card-green p-3">
+                    <i class="fa fa-eye card-icon"></i>
+                    <div class="stat-title">Views</div>
+                    <div class="stat-value" id="fb_views">0</div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <div class="card stat-card card-orange p-3">
+                    <i class="fa fa-mouse-pointer card-icon"></i>
+                    <div class="stat-title">Clicks</div>
+                    <div class="stat-value" id="fb_clicks">0</div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <div class="card stat-card card-cyan p-3">
+                    <i class="fa fa-heart card-icon"></i>
+                    <div class="stat-title">Likes</div>
+                    <div class="stat-value" id="fb_likes">0</div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <div class="card stat-card card-teal p-3">
+                    <i class="fa fa-share card-icon"></i>
+                    <div class="stat-title">Shares</div>
+                    <div class="stat-value" id="fb_shares">0</div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <div class="card stat-card card-purple p-3">
+                    <i class="fa fa-comment card-icon"></i>
+                    <div class="stat-title">Comments</div>
+                    <div class="stat-value" id="fb_comments">0</div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- Instagram Analytics -->
+
+        <h5 class="fw-bold mt-4 mb-3">
+            📸 Instagram Analytics
+        </h5>
+
+        <div class="row g-3">
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <div class="card stat-card card-pink p-3">
+                    <i class="fa fa-eye card-icon"></i>
+                    <div class="stat-title">Views</div>
+                    <div class="stat-value" id="insta_views">0</div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <div class="card stat-card card-pink p-3">
+                    <i class="fa fa-heart card-icon"></i>
+                    <div class="stat-title">Likes</div>
+                    <div class="stat-value" id="insta_likes">0</div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <div class="card stat-card card-pink p-3">
+                    <i class="fa fa-share card-icon"></i>
+                    <div class="stat-title">Shares</div>
+                    <div class="stat-value" id="insta_shares">0</div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <div class="card stat-card card-pink p-3">
+                    <i class="fa fa-comment card-icon"></i>
+                    <div class="stat-title">Comments</div>
+                    <div class="stat-value" id="insta_comments">0</div>
+                </div>
+            </div>
+
+        </div>
+
         <!-- Table -->
 
         <div class="card table-card mt-4">
@@ -340,12 +395,29 @@
                         <thead>
 
                             <tr>
-                                <th>Campaign</th>
+                                <th rowspan="2">Campaign</th>
+
+                                <th colspan="5" class="text-center text-primary">
+                                    📘 Facebook
+                                </th>
+
+                                <th colspan="4" class="text-center text-danger">
+                                    📸 Instagram
+                                </th>
+
+                            </tr>
+
+                            <tr>
                                 <th>Views</th>
                                 <th>Clicks</th>
-                                <th>Leads</th>
-                                <th>Conversions</th>
                                 <th>Likes</th>
+                                <th>Shares</th>
+                                <th>Comments</th>
+
+                                <th>Views</th>
+                                <th>Likes</th>
+                                <th>Shares</th>
+                                <th>Comments</th>
                             </tr>
 
                         </thead>

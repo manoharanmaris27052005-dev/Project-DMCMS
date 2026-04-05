@@ -16,11 +16,18 @@ pending: Number(data.summary.pending) || 0,
 rejected: Number(data.summary.rejected) || 0,
 expired: Number(data.summary.expired) || 0,
 
+// Facebook
 views: Number(data.summary.views) || 0,
 clicks: Number(data.summary.clicks) || 0,
-leads: Number(data.summary.leads) || 0,
-conversions: Number(data.summary.conversions) || 0,
 likes: Number(data.summary.likes) || 0,
+shares: Number(data.summary.shares) || 0,
+comments: Number(data.summary.comments) || 0,
+
+// Instagram
+insta_views: Number(data.summary.insta_views) || 0,
+insta_likes: Number(data.summary.insta_likes) || 0,
+insta_shares: Number(data.summary.insta_shares) || 0,
+insta_comments: Number(data.summary.insta_comments) || 0,
 
 campaigns: data.campaigns
 

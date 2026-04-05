@@ -10,10 +10,10 @@ const adminMiddleware = require("../middleware/adminMiddleware");
 // Admin Dashboard
 // =====================
 router.get(
-"/dashboard",
-authMiddleware,
-adminMiddleware,
-adminController.dashboard
+    "/dashboard",
+    authMiddleware,
+    adminMiddleware,
+    adminController.dashboard
 );
 
 
@@ -21,10 +21,10 @@ adminController.dashboard
 // Get Users
 // =====================
 router.get(
-"/users",
-authMiddleware,
-adminMiddleware,
-adminController.getUsers
+    "/users",
+    authMiddleware,
+    adminMiddleware,
+    adminController.getUsers
 );
 
 
@@ -32,10 +32,10 @@ adminController.getUsers
 // Get Campaigns
 // =====================
 router.get(
-"/campaigns",
-authMiddleware,
-adminMiddleware,
-adminController.getCampaigns
+    "/campaigns",
+    authMiddleware,
+    adminMiddleware,
+    adminController.getCampaigns
 );
 
 
@@ -43,10 +43,10 @@ adminController.getCampaigns
 // Approve Campaign
 // =====================
 router.put(
-"/campaigns/approve/:id",
-authMiddleware,
-adminMiddleware,
-adminController.approveCampaign
+    "/campaigns/approve/:id",
+    authMiddleware,
+    adminMiddleware,
+    adminController.approveCampaign
 );
 
 
@@ -54,10 +54,10 @@ adminController.approveCampaign
 // Reject Campaign
 // =====================
 router.put(
-"/campaigns/reject/:id",
-authMiddleware,
-adminMiddleware,
-adminController.rejectCampaign
+    "/campaigns/reject/:id",
+    authMiddleware,
+    adminMiddleware,
+    adminController.rejectCampaign
 );
 
 

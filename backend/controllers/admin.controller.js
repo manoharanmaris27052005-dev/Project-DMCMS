@@ -1,4 +1,5 @@
 const adminService = require("../services/admin.service");
+const socialService = require("../services/social.service");
 
 
 // =====================
@@ -6,22 +7,22 @@ const adminService = require("../services/admin.service");
 // =====================
 exports.dashboard = async (req, res) => {
 
-try {
+    try {
 
-const data = await adminService.getDashboard();
+        const data = await adminService.getDashboard();
 
-res.json({
-success: true,
-data
-});
+        res.json({
+            success: true,
+            data
+        });
 
-} catch (error) {
+    } catch (error) {
 
-res.status(500).json({
-message: error.message
-});
+        res.status(500).json({
+            message: error.message
+        });
 
-}
+    }
 
 };
 
@@ -31,22 +32,22 @@ message: error.message
 // =====================
 exports.getUsers = async (req, res) => {
 
-try {
+    try {
 
-const users = await adminService.getUsers();
+        const users = await adminService.getUsers();
 
-res.json({
-success: true,
-data: users
-});
+        res.json({
+            success: true,
+            data: users
+        });
 
-} catch (error) {
+    } catch (error) {
 
-res.status(500).json({
-message: error.message
-});
+        res.status(500).json({
+            message: error.message
+        });
 
-}
+    }
 
 };
 
@@ -56,22 +57,22 @@ message: error.message
 // =====================
 exports.getCampaigns = async (req, res) => {
 
-try {
+    try {
 
-const campaigns = await adminService.getCampaigns();
+        const campaigns = await adminService.getCampaigns();
 
-res.json({
-success: true,
-data: campaigns
-});
+        res.json({
+            success: true,
+            data: campaigns
+        });
 
-} catch (error) {
+    } catch (error) {
 
-res.status(500).json({
-message: error.message
-});
+        res.status(500).json({
+            message: error.message
+        });
 
-}
+    }
 
 };
 
@@ -79,55 +80,70 @@ message: error.message
 // =====================
 // Approve Campaign
 // =====================
-exports.approveCampaign = async (req,res)=>{
+// =====================
+// Approve Campaign
+// =====================
+exports.approveCampaign = async (req, res) => {
 
-try{
+    try {
 
-const campaign = await adminService.approveCampaign(req.params.id);
+        const { facebook, instagram, twitter } = req.body;
 
-// 3. Auto post
-await socialService.postFacebook(campaign);
-await socialService.postInstagram(campaign);
-await socialService.postTwitter(campaign);
+        const campaign = await adminService.approveCampaign(req.params.id);
 
-res.json({
-message:"Campaign approved & posted"
-});
+        console.log("Campaign Approved:", campaign.id);
 
-}catch(error){
+        if (facebook) {
+            await socialService.postFacebook(campaign);
+        }
 
-console.log(error);
+        if (instagram) {
+            await socialService.postInstagram(campaign);
+        }
 
-res.status(500).json({
-message:"Error approving"
-});
+        if (twitter) {
+            await socialService.postTwitter(campaign);
+        }
 
-}
+        res.json({
+            success: true,
+            message: "Campaign approved & posted"
+        });
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).json({
+            success: false,
+            message: "Error approving"
+        });
+
+    }
 
 };
-
 
 // =====================
 // Reject Campaign
 // =====================
 exports.rejectCampaign = async (req, res) => {
 
-try {
+    try {
 
-const id = req.params.id;
+        const id = req.params.id;
 
-await adminService.rejectCampaign(id);
+        await adminService.rejectCampaign(id);
 
-res.json({
-success: true
-});
+        res.json({
+            success: true
+        });
 
-} catch (error) {
+    } catch (error) {
 
-res.status(500).json({
-message: error.message
-});
+        res.status(500).json({
+            message: error.message
+        });
 
-}
+    }
 
 };

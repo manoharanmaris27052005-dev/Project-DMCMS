@@ -1,36 +1,45 @@
 const API = "http://localhost:5001/api/admin";
 
 
-async function loadCampaigns(){
+// =======================================
+// LOAD CAMPAIGNS
+// =======================================
+async function loadCampaigns() {
 
-try{
+    try {
 
-const token = localStorage.getItem("token");
+        const token = localStorage.getItem("token");
 
-const res = await fetch(`${API}/campaigns`,{
-headers:{
-Authorization:`Bearer ${token}`
-}
-});
+        const res = await fetch(`${API}/campaigns`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
 
-const data = await res.json();
+        const data = await res.json();
 
-let html = "";
-(data.data || []).forEach(campaign => {
+        let html = "";
 
-let statusText = "Pending";
-let statusClass = "bg-warning";
+        (data.data || []).forEach(campaign => {
 
-if (campaign.status === "approved") {
-statusText = "Approved";
-statusClass = "bg-success";
-}
-else if (campaign.status === "rejected") {
-statusText = "Rejected";
-statusClass = "bg-danger";
-}
+            let statusText = "Pending";
+            let statusClass = "bg-warning";
 
-html += `
+            if (campaign.status === "approved") {
+                statusText = "Approved";
+                statusClass = "bg-success";
+            }
+            else if (campaign.status === "rejected") {
+                statusText = "Rejected";
+                statusClass = "bg-danger";
+            }
+
+
+            // Campaign Marketplace Link
+            const campaignLink = `http://localhost:5500/marketplace.html?campaign=${campaign.id}`;
+
+
+            html += `
 
 <tr>
 
@@ -46,6 +55,16 @@ html += `
 <span class="badge ${statusClass}">
 ${statusText}
 </span>
+</td>
+
+<td>
+<a 
+href="${campaignLink}" 
+target="_blank"
+class="btn btn-sm btn-outline-primary"
+>
+View
+</a>
 </td>
 
 <td>
@@ -91,80 +110,99 @@ Reject
 
 `;
 
-});
-document.getElementById("campaignTable").innerHTML = html;
+        });
 
-}catch(err){
+        document.getElementById("campaignTable").innerHTML = html;
 
-console.log("Campaign Load Error",err);
+    } catch (err) {
 
-}
+        console.log("Campaign Load Error", err);
 
-}
-
-
-
-async function approve(id){
-
-try{
-
-const token = localStorage.getItem("token");
-
-const facebook = document.querySelector(`.fb-${id}`)?.checked;
-const instagram = document.querySelector(`.ig-${id}`)?.checked;
-const twitter = document.querySelector(`.tw-${id}`)?.checked;
-
-
-await fetch(`${API}/campaigns/approve/${id}`,{
-
-method:"PUT",
-
-headers:{
-"Content-Type":"application/json",
-Authorization:`Bearer ${token}`
-},
-
-body: JSON.stringify({
-facebook,
-instagram,
-twitter
-})
-
-});
-
-loadCampaigns();
-
-}catch(err){
-console.log("Approve Error",err)
-}
+    }
 
 }
 
 
 
-async function reject(id){
+// =======================================
+// APPROVE CAMPAIGN
+// =======================================
+async function approve(id) {
 
-try{
+    try {
 
-const token = localStorage.getItem("token");
+        const token = localStorage.getItem("token");
 
-await fetch(`${API}/campaigns/reject/${id}`,{
+        const facebook = document.querySelector(`.fb-${id}`)?.checked;
+        const instagram = document.querySelector(`.ig-${id}`)?.checked;
+        const twitter = document.querySelector(`.tw-${id}`)?.checked;
 
-method:"PUT",
 
-headers:{
-Authorization:`Bearer ${token}`
+        await fetch(`${API}/campaigns/approve/${id}`, {
+
+            method: "PUT",
+
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+
+            body: JSON.stringify({
+                facebook,
+                instagram,
+                twitter
+            })
+
+        });
+
+        alert("Campaign Approved Successfully");
+
+        loadCampaigns();
+
+    } catch (err) {
+
+        console.log("Approve Error", err);
+
+    }
+
 }
 
-});
 
-loadCampaigns();
 
-}catch(err){
-console.log("Reject Error",err)
+// =======================================
+// REJECT CAMPAIGN
+// =======================================
+async function reject(id) {
+
+    try {
+
+        const token = localStorage.getItem("token");
+
+        await fetch(`${API}/campaigns/reject/${id}`, {
+
+            method: "PUT",
+
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+
+        });
+
+        alert("Campaign Rejected");
+
+        loadCampaigns();
+
+    } catch (err) {
+
+        console.log("Reject Error", err);
+
+    }
+
 }
 
-}
 
 
+// =======================================
+// INIT
+// =======================================
 loadCampaigns();

@@ -19,6 +19,7 @@ marketer_id: req.user.id
 await marketerService.createCampaign(campaignData);
 
 res.json({
+success:true,
 message:"Campaign Created"
 });
 
@@ -27,6 +28,7 @@ message:"Campaign Created"
 console.error(error);
 
 res.status(500).json({
+success:false,
 message:"Server Error"
 });
 
@@ -59,22 +61,22 @@ exports.getDashboard = async (req, res) => {
 
 exports.getMyCampaigns = async (req, res) => {
 
-try{
+    try {
 
-const marketerId = req.params.id;
+        const marketerId = req.params.id;
 
-const campaigns = await marketerService.getMyCampaigns(marketerId);
+        const campaigns = await marketerService.getMyCampaigns(marketerId);
 
-res.json(campaigns);
+        res.json(campaigns);
 
-}catch(error){
+    } catch (error) {
 
-console.error(error);
+        console.error(error);
 
-res.status(500).json({
-message:"Server Error"
-});
+        res.status(500).json({
+            message: "Server Error"
+        });
 
-}
+    }
 
 };

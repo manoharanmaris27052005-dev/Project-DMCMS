@@ -1,20 +1,26 @@
 const API = "http://localhost:5001/api";
 
-async function loadCampaigns(){
 
-const res = await fetch(API+"/user/campaigns");
+// ======================================
+// LOAD CAMPAIGNS
+// ======================================
+async function loadCampaigns() {
 
-const campaigns = await res.json();
+    try {
 
-const container = document.getElementById("campaigns");
+        const res = await fetch(API + "/user/campaigns");
 
-container.innerHTML = "";
+        const campaigns = await res.json();
 
-campaigns.forEach(c=>{
+        const container = document.getElementById("campaigns");
 
-container.innerHTML += `
+        container.innerHTML = "";
 
-<div class="col-lg-4 col-md-6 mb-4">
+        campaigns.forEach(c => {
+
+            container.innerHTML += `
+
+<div class="col-lg-4 col-md-6 mb-4" id="campaign-${c.id}">
 
 <div class="card h-100 shadow-sm border-0">
 
@@ -31,7 +37,7 @@ ${c.campaign_name}
 </h5>
 
 <p class="card-text text-muted">
-${c.description}
+${c.description || ""}
 </p>
 
 <div class="mt-auto">
@@ -57,69 +63,168 @@ Buy Campaign
 
 `;
 
-});
+        });
+
+
+        // ======================================
+        // Scroll To Campaign
+        // ======================================
+        const params = new URLSearchParams(window.location.search);
+        const campaignId = params.get("campaign");
+
+        if (campaignId) {
+
+            setTimeout(() => {
+
+                const element = document.getElementById(`campaign-${campaignId}`);
+
+                if (element) {
+
+                    element.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+
+                }
+
+            }, 500);
+
+        }
+
+    } catch (error) {
+
+        console.log("Campaign Load Error", error);
+
+    }
 
 }
 
+
+// ======================================
+// GET RAZORPAY KEY
+// ======================================
+async function getRazorpayKey() {
+
+    const res = await fetch(API + "/payment/razorpay-key");
+    const data = await res.json();
+
+    return data.key;
+
+}
+
+
+
+// ======================================
+// BUY CAMPAIGN
+// ======================================
+async function buyCampaign(id, amount) {
+
+    try {
+
+        // Create Order
+        const orderRes = await fetch(API + "/payment/create-order", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                amount: amount
+            })
+
+        });
+
+        const order = await orderRes.json();
+
+
+        // Get Razorpay Key
+        const key = await getRazorpayKey();
+
+
+        // Razorpay Options
+        const options = {
+
+            key: key,
+
+            amount: order.amount,
+
+            currency: "INR",
+
+            name: "Campaign Marketplace",
+
+            description: "Campaign Purchase",
+
+            order_id: order.id,
+
+            theme: {
+                color: "#0d6efd"
+            },
+
+            handler: async function (response) {
+
+                try {
+
+                    // Verify Payment
+                    const verifyRes = await fetch(API + "/payment/verify", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_signature: response.razorpay_signature,
+                            campaign_id: id
+
+                        })
+
+                    });
+
+                    const result = await verifyRes.json();
+
+                    if (result.success) {
+
+                        alert("Payment Successful 🎉");
+
+                        window.location.reload();
+
+                    } else {
+
+                        alert("Payment Verification Failed");
+
+                    }
+
+                } catch (error) {
+
+                    console.log("Verify Error", error);
+
+                }
+
+            }
+
+        };
+
+        const rzp = new Razorpay(options);
+
+        rzp.open();
+
+    } catch (error) {
+
+        console.log("Payment Error", error);
+
+    }
+
+}
+
+
+
+// ======================================
+// INIT
+// ======================================
 loadCampaigns();
-
-
-async function buyCampaign(id,amount){
-
-try{
-
-const res = await fetch(API+"/payment/create-order",{
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json"
-},
-
-body:JSON.stringify({
-amount:amount
-})
-
-});
-
-const order = await res.json();
-
-const options = {
-
-key:"rzp_test_YOURKEY", // Replace with your Razorpay key
-
-amount:order.amount,
-
-currency:"INR",
-
-order_id:order.id,
-
-name:"Campaign Marketplace",
-
-description:"Purchase Campaign",
-
-theme:{
-color:"#0d6efd"
-},
-
-handler:function(response){
-
-alert("Payment Successful 🎉");
-
-console.log(response);
-
-}
-
-};
-
-const rzp = new Razorpay(options);
-
-rzp.open();
-
-}catch(error){
-
-console.log("Payment Error",error);
-
-}
-
-}

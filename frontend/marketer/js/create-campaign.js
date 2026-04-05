@@ -49,7 +49,7 @@ const response = await fetch(
 {
 method: "POST",
 headers: {
-Authorization: token
+Authorization: `Bearer ${token}`
 },
 body: formData
 }
@@ -57,7 +57,12 @@ body: formData
 
 const data = await response.json();
 
+if(data.success){
 alert("Campaign Created Successfully");
+window.location.href = "dashboard.html";
+}else{
+alert(data.message);
+}
 
 window.location.href = "dashboard.html";
 

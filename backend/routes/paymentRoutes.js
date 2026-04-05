@@ -1,8 +1,10 @@
 const express = require("express");
 const router = express.Router();
 
-const paymentController = require("../controllers/paymentController");
+const payment = require("../controllers/paymentController");
 
-router.post("/create-order", paymentController.createOrder);
+router.post("/create-order", payment.createOrder);
+router.get("/razorpay-key", payment.getKey);
+router.post("/verify", payment.verify);
 
 module.exports = router;

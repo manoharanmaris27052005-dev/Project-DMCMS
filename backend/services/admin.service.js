@@ -1,5 +1,4 @@
 const adminRepository = require("../repositories/admin.repository");
-const socialService = require("./social.service");
 const db = require("../config/db");
 
 // =====================
@@ -8,15 +7,15 @@ const db = require("../config/db");
 
 exports.getDashboard = async () => {
 
-const totalUsers = await adminRepository.totalUsers();
-const totalMarketers = await adminRepository.totalMarketers();
-const totalAdmins = await adminRepository.totalAdmins();
+    const totalUsers = await adminRepository.totalUsers();
+    const totalMarketers = await adminRepository.totalMarketers();
+    const totalAdmins = await adminRepository.totalAdmins();
 
-return {
-totalUsers,
-totalMarketers,
-totalAdmins
-};
+    return {
+        totalUsers,
+        totalMarketers,
+        totalAdmins
+    };
 
 };
 
@@ -27,10 +26,9 @@ totalAdmins
 
 exports.getUsers = async () => {
 
-return await adminRepository.getUsers();
+    return await adminRepository.getUsers();
 
 };
-
 
 
 // =====================
@@ -39,35 +37,39 @@ return await adminRepository.getUsers();
 
 exports.getCampaigns = async () => {
 
-return await adminRepository.getCampaigns();
+    return await adminRepository.getCampaigns();
 
 };
-
 
 
 // =====================
 // Approve Campaign
 // =====================
 
+// =====================
+// Approve Campaign
+// =====================
 exports.approveCampaign = async (id) => {
 
-await db.query(
-"UPDATE campaigns SET status='approved' WHERE id=?",
-[id]
-);
+    await db.query(
+        "UPDATE campaigns SET status='approved' WHERE id=?",
+        [id]
+    );
 
-//  Fetch campaign after approve
-const [rows] = await db.query(
-"SELECT * FROM campaigns WHERE id=?",
-[id]
-);
+    const [rows] = await db.query(`
+SELECT 
+c.*,
+u.first_name,
+u.last_name
+FROM campaigns c
+LEFT JOIN users u 
+ON c.marketer_id = u.id
+WHERE c.id=?
+`, [id]);
 
-const campaign = rows[0];
-
-return campaign;
+    return rows[0];
 
 };
-
 
 
 // =====================
@@ -76,6 +78,6 @@ return campaign;
 
 exports.rejectCampaign = async (id) => {
 
-return await adminRepository.rejectCampaign(id);
+    return await adminRepository.rejectCampaign(id);
 
 };
