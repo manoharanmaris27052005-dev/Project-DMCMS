@@ -57,15 +57,7 @@ ${statusText}
 </span>
 </td>
 
-<td>
-<a 
-href="${campaignLink}" 
-target="_blank"
-class="btn btn-sm btn-outline-primary"
->
-View
-</a>
-</td>
+
 
 <td>
 
@@ -79,10 +71,7 @@ View
 <label>Instagram</label>
 </div>
 
-<div class="form-check">
-<input class="form-check-input tw-${campaign.id}" type="checkbox">
-<label>Twitter</label>
-</div>
+
 
 </td>
 
