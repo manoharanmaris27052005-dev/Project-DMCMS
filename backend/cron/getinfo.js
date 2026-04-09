@@ -9,4 +9,5 @@ await socialService.fetchFacebookInsights();
 
 await socialService.fetchInstagramInsights();
 
+await socialService.fetchYouTubeInsights();
 });

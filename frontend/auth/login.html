@@ -34,6 +34,11 @@
             font-weight: 600;
             color: #2a5298;
         }
+
+        .error {
+            font-size: 13px;
+            min-height: 18px;
+        }
     </style>
 
 </head>
@@ -50,38 +55,65 @@
         <form id="loginForm">
 
             <!-- Role -->
+
             <div class="mb-3">
                 <label class="form-label">User Type</label>
+
                 <select id="role" class="form-select">
                     <option value="">Select Role</option>
                     <option value="Admin">Admin</option>
                     <option value="Marketer">Marketer</option>
                 </select>
+
+                <small class="text-danger error" id="roleError"></small>
+
             </div>
 
+
             <!-- Email -->
+
             <div class="mb-3">
+
                 <label class="form-label">Email</label>
+
                 <div class="input-group">
+
                     <span class="input-group-text">
                         <i class="bi bi-envelope"></i>
                     </span>
+
                     <input id="email" type="email" class="form-control" placeholder="Enter email">
+
                 </div>
+
+                <small class="text-danger error" id="emailError"></small>
+
             </div>
 
+
             <!-- Password -->
+
             <div class="mb-3">
+
                 <label class="form-label">Password</label>
+
                 <div class="input-group">
+
                     <span class="input-group-text">
                         <i class="bi bi-lock"></i>
                     </span>
+
                     <input id="password" type="password" class="form-control" placeholder="Enter password">
+
                 </div>
+
+                <small class="text-danger error" id="passwordError"></small>
+
             </div>
 
+
             <!-- Remember -->
+
             <div class="d-flex justify-content-between mb-3">
 
                 <div class="form-check">
@@ -97,13 +129,19 @@
 
             </div>
 
+
             <!-- Button -->
+
             <button type="submit" class="btn btn-primary w-100 mb-3">
+
                 <i class="bi bi-box-arrow-in-right"></i>
                 Login
+
             </button>
 
+
             <!-- Register -->
+
             <div class="text-center">
                 Don't have account?
                 <a href="register.html">Register</a>
@@ -113,7 +151,31 @@
 
     </div>
 
-    <!-- JS -->
+
+    <!-- Success Toast -->
+
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+
+        <div id="successToast" class="toast text-bg-success border-0">
+
+            <div class="d-flex">
+
+                <div class="toast-body">
+                    Login Successful
+                </div>
+
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
     <script src="js/login.js"></script>
 
 </body>

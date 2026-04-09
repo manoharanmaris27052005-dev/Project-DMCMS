@@ -1,4 +1,4 @@
-const marketerRepository = require("../repositories/marketerRepository");
+const marketerRepository = require("../repositories/marketerrepository");
 
 exports.createCampaign = async (campaignData) => {
   return await marketerRepository.createCampaign(campaignData);

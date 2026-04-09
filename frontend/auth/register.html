@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -35,6 +36,11 @@
             font-weight: 600;
             color: #2a5298;
         }
+
+        .error {
+            font-size: 13px;
+            min-height: 18px;
+        }
     </style>
 
 </head>
@@ -50,105 +56,212 @@
 
         <form id="registerForm">
 
-            <!-- Name -->
+            <!-- First + Last Name -->
+
             <div class="row">
 
                 <div class="col-md-6 mb-3">
+
                     <label class="form-label">First Name</label>
+
                     <div class="input-group">
                         <span class="input-group-text">
                             <i class="bi bi-person"></i>
                         </span>
+
                         <input id="firstName" type="text" class="form-control" placeholder="First name">
+
                     </div>
+
+                    <small class="text-danger error" id="firstNameError"></small>
+
                 </div>
 
+
+
                 <div class="col-md-6 mb-3">
+
                     <label class="form-label">Last Name</label>
+
                     <div class="input-group">
                         <span class="input-group-text">
                             <i class="bi bi-person"></i>
                         </span>
+
                         <input id="lastName" type="text" class="form-control" placeholder="Last name">
+
                     </div>
+
+                    <small class="text-danger error" id="lastNameError"></small>
+
                 </div>
 
             </div>
 
+
+
             <!-- Role -->
+
             <div class="mb-3">
+
                 <label class="form-label">User Role</label>
+
                 <select id="role" class="form-select">
                     <option value="">Select Role</option>
                     <option value="Marketer">Marketer</option>
                     <option value="User">User</option>
                 </select>
+
+                <small class="text-danger error" id="roleError"></small>
+
             </div>
 
+
+
             <!-- Email -->
+
             <div class="mb-3">
+
                 <label class="form-label">Email</label>
+
                 <div class="input-group">
                     <span class="input-group-text">
                         <i class="bi bi-envelope"></i>
                     </span>
+
                     <input id="email" type="email" class="form-control" placeholder="Enter email">
+
                 </div>
+
+                <small class="text-danger error" id="emailError"></small>
+
             </div>
 
+
+
             <!-- Phone -->
+
             <div class="mb-3">
+
                 <label class="form-label">Phone</label>
+
                 <div class="input-group">
                     <span class="input-group-text">
                         <i class="bi bi-telephone"></i>
                     </span>
+
                     <input id="phone" type="text" class="form-control" placeholder="Enter phone number">
+
                 </div>
+
+                <small class="text-danger error" id="phoneError"></small>
+
             </div>
 
+
+
             <!-- Password -->
+
             <div class="row">
 
                 <div class="col-md-6 mb-3">
+
                     <label class="form-label">Password</label>
+
                     <div class="input-group">
+
                         <span class="input-group-text">
                             <i class="bi bi-lock"></i>
                         </span>
+
                         <input id="password" type="password" class="form-control" placeholder="Password">
+
                     </div>
+
+                    <small class="text-danger error" id="passwordError"></small>
+
                 </div>
 
+
+
                 <div class="col-md-6 mb-3">
+
                     <label class="form-label">Confirm Password</label>
+
                     <div class="input-group">
+
                         <span class="input-group-text">
                             <i class="bi bi-lock-fill"></i>
                         </span>
+
                         <input id="confirmPassword" type="password" class="form-control" placeholder="Confirm Password">
+
                     </div>
+
+                    <small class="text-danger error" id="confirmPasswordError"></small>
+
                 </div>
 
             </div>
 
+
+
             <!-- Register Button -->
+
             <button type="submit" class="btn btn-primary w-100 mb-3">
+
                 <i class="bi bi-person-plus"></i>
                 Register
+
             </button>
 
+
+
             <!-- Login -->
+
             <div class="text-center">
+
                 Already have account?
                 <a href="login.html">Login</a>
+
             </div>
 
         </form>
 
     </div>
 
-    <!-- JS -->
+
+
+    <!-- Success Toast -->
+
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+
+        <div id="successToast" class="toast align-items-center text-bg-success border-0">
+
+            <div class="d-flex">
+
+                <div class="toast-body">
+                    User Registered Successfully
+                </div>
+
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast">
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Bootstrap JS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- Register JS -->
+
     <script src="js/register.js"></script>
 
 </body>

@@ -15,6 +15,7 @@ const authRoutes = require("./routes/auth.routes");
 const adminRoutes = require("./routes/admin.routes");
 const marketerRoutes = require("./routes/marketerroutes");
 const paymentRoutes = require("./routes/paymentRoutes");
+const reportRoutes = require("./routes/report.routes");
 
 const path = require("path");
 
@@ -38,6 +39,7 @@ app.use("/api/marketer", marketerRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/user", require("./routes/routeUser"));
 app.use("/api/campaigns", require("./routes/campaign.route"));
+app.use("/api/report", reportRoutes);
 
 app.use("/uploads", express.static("uploads"));
 app.use(express.static(path.join(__dirname, "public")));

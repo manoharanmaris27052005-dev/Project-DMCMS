@@ -83,12 +83,6 @@ exports.postInstagram = async (campaign) => {
 
     try {
 
-        if (TEST_MODE) {
-            console.log("📸 [TEST] Instagram Post");
-            console.log(campaign);
-            return;
-        }
-
         const IG_ID = process.env.IG_BUSINESS_ID;
         const ACCESS_TOKEN = process.env.FB_ACCESS_TOKEN;
         const BASE_URL = process.env.BASE_URL;
@@ -115,6 +109,10 @@ ${BASE_URL}/marketplace.html?campaign=${campaign.id}
                 access_token: ACCESS_TOKEN
             }
         );
+
+        console.log("Instagram Media Created:", media.data.id);
+
+        await new Promise(resolve => setTimeout(resolve, 5000));
 
 
         // Publish Media
@@ -147,9 +145,6 @@ ${BASE_URL}/marketplace.html?campaign=${campaign.id}
 };
 
 
-// =======================================
-// FETCH INSTAGRAM INSIGHTS
-// =======================================
 // =======================================
 // FETCH INSTAGRAM INSIGHTS
 // =======================================
@@ -251,7 +246,7 @@ exports.fetchInstagramInsights = async () => {
 
 
                 console.log(
-`📸 Instagram Campaign ${campaign.id}
+                    `📸 Instagram Campaign ${campaign.id}
 Views: ${views}
 Likes: ${likes}
 Comments: ${comments}
@@ -385,6 +380,251 @@ Shares:${shares}`
         console.log(
             "Insights Error",
             error.response?.data || error.message
+        );
+
+    }
+
+};
+
+// =======================================
+// TWITTER (X) POST
+// =======================================
+const { TwitterApi } = require("twitter-api-v2");
+
+exports.postTwitter = async (campaign) => {
+
+    try {
+
+        const BASE_URL = process.env.BASE_URL;
+
+        const campaignLink =
+            `${BASE_URL}/marketplace.html?campaign=${campaign.id}`;
+
+        const imageUrl =
+            `${BASE_URL}/uploads/${campaign.image}`;
+
+
+        const client = new TwitterApi({
+            appKey: process.env.TWITTER_API_KEY,
+            appSecret: process.env.TWITTER_API_SECRET,
+            accessToken: process.env.TWITTER_ACCESS_TOKEN,
+            accessSecret: process.env.TWITTER_ACCESS_SECRET,
+        });
+
+        const rwClient = client.readWrite;
+
+        // Upload image
+        const mediaId =
+            await rwClient.v1.uploadMedia(imageUrl);
+
+        // Tweet
+        const tweet = await rwClient.v2.tweet({
+            text: `🚀 ${campaign.campaign_name}
+
+Price: ₹${campaign.price}
+
+Buy Now 👇
+${campaignLink}
+
+#Marketing #Campaign`,
+            media: {
+                media_ids: [mediaId]
+            }
+        });
+
+        console.log("🐦 Posted to Twitter");
+
+        await db.query(
+            `UPDATE campaigns 
+             SET twitter_post_id=?, posted_twitter=1 
+             WHERE id=?`,
+            [tweet.data.id, campaign.id]
+        );
+
+    } catch (error) {
+
+        console.log(
+            "Twitter Error:",
+            error.response?.data || error.message
+        );
+
+    }
+
+};
+
+// =======================================
+// YOUTUBE POST
+// =======================================
+const fs = require("fs");
+const { google } = require("googleapis");
+
+
+exports.postYouTube = async (campaign, videoPath) => {
+
+    try {
+
+        const auth = new google.auth.OAuth2(
+            process.env.YOUTUBE_CLIENT_ID,
+            process.env.YOUTUBE_CLIENT_SECRET
+        );
+
+        auth.setCredentials({
+            refresh_token: process.env.YOUTUBE_REFRESH_TOKEN
+        });
+
+        const youtube = google.youtube({
+            version: "v3",
+            auth
+        });
+
+
+        const BASE_URL = process.env.BASE_URL;
+
+        const campaignLink =
+            `${BASE_URL}/marketplace.html?campaign=${campaign.id}`;
+
+
+        const response = await youtube.videos.insert({
+
+            part: "snippet,status",
+
+            requestBody: {
+                snippet: {
+                    title: campaign.campaign_name,
+                    description: `
+Price: ₹${campaign.price}
+
+Buy Now:
+${campaignLink}
+
+#shorts #marketing
+`,
+                    tags: ["marketing", "campaign", "shorts"]
+                },
+
+                status: {
+                    privacyStatus: "public"
+                }
+
+            },
+
+            media: {
+                body: fs.createReadStream(videoPath)
+            }
+
+        });
+        const videoId = response.data.id;
+
+        await db.query(
+            `UPDATE campaigns 
+SET youtube_video_id=?, posted_youtube=1 
+WHERE id=?`,
+            [
+                videoId,
+                campaign.id
+            ]
+        );
+
+        console.log("▶️ Posted to YouTube Short");
+        console.log("YouTube Video ID:", response.data.id);
+
+    } catch (error) {
+
+        console.log(
+            "YouTube Error:",
+            error.response?.data || error.message
+        );
+
+    }
+
+};
+
+exports.fetchYouTubeInsights = async () => {
+
+    try {
+
+        console.log("Fetching YouTube insights...");
+
+        const auth = new google.auth.OAuth2(
+            process.env.YOUTUBE_CLIENT_ID,
+            process.env.YOUTUBE_CLIENT_SECRET
+        );
+
+        auth.setCredentials({
+            refresh_token: process.env.YOUTUBE_REFRESH_TOKEN
+        });
+
+        const youtube = google.youtube({
+            version: "v3",
+            auth
+        });
+
+
+        // Get campaigns
+        const [campaigns] = await db.query(
+            "SELECT id, youtube_video_id FROM campaigns WHERE youtube_video_id IS NOT NULL"
+        );
+
+        for (const campaign of campaigns) {
+
+            try {
+
+                const response = await youtube.videos.list({
+                    part: "statistics",
+                    id: campaign.youtube_video_id
+                });
+
+                const stats =
+                    response.data.items[0].statistics;
+
+                const views =
+                    stats.viewCount || 0;
+
+                const likes =
+                    stats.likeCount || 0;
+
+                const comments =
+                    stats.commentCount || 0;
+
+
+                await db.query(
+                    `UPDATE campaigns
+SET youtube_views=?,
+youtube_likes=?,
+youtube_comments=?
+WHERE id=?`,
+                    [
+                        views,
+                        likes,
+                        comments,
+                        campaign.id
+                    ]
+                );
+
+
+                console.log(`
+▶️ YouTube Campaign ${campaign.id}
+Views: ${views}
+Likes: ${likes}
+Comments: ${comments}
+`);
+
+            } catch (err) {
+
+                console.log(
+                    `YouTube Campaign ${campaign.id} error`,
+                    err.message
+                );
+
+            }
+
+        }
+
+    } catch (error) {
+
+        console.log(
+            "YouTube Insights Error",
+            error.message
         );
 
     }

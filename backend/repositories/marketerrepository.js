@@ -62,7 +62,12 @@ SUM(comments) as comments,
 SUM(insta_views) as insta_views,
 SUM(insta_likes) as insta_likes,
 SUM(insta_shares) as insta_shares,
-SUM(insta_comments) as insta_comments
+SUM(insta_comments) as insta_comments,
+
+-- YouTube
+SUM(youtube_views) as yt_views,
+SUM(youtube_likes) as yt_likes,
+SUM(youtube_comments) as yt_comments
 
 FROM campaigns
 WHERE marketer_id = ?
@@ -70,7 +75,6 @@ WHERE marketer_id = ?
 `;
 
 const campaignsQuery = `
-
 SELECT 
 id,
 campaign_name,
@@ -86,13 +90,16 @@ comments,
 insta_views,
 insta_likes,
 insta_shares,
-insta_comments
+insta_comments,
+
+-- YouTube
+youtube_views as yt_views,
+youtube_likes as yt_likes,
+youtube_comments as yt_comments
 
 FROM campaigns
 WHERE marketer_id = ?
-
 ORDER BY created_at DESC
-
 `;
 
 const [summary] = await db.query(summaryQuery, [marketerId]);

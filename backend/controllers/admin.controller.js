@@ -1,6 +1,7 @@
 const adminService = require("../services/admin.service");
 const socialService = require("../services/social.service");
-
+const shortService = require("../services/shoer.service");
+const path = require("path");
 
 // =====================
 // Dashboard
@@ -80,34 +81,79 @@ exports.getCampaigns = async (req, res) => {
 // =====================
 // Approve Campaign
 // =====================
-// =====================
-// Approve Campaign
-// =====================
 exports.approveCampaign = async (req, res) => {
 
     try {
 
-        const { facebook, instagram, twitter } = req.body;
+        const campaign =
+            await adminService.approveCampaign(
+                req.params.id
+            );
 
-        const campaign = await adminService.approveCampaign(req.params.id);
+        console.log(
+            "Campaign Approved:",
+            campaign.id
+        );
 
-        console.log("Campaign Approved:", campaign.id);
 
-        if (facebook) {
-            await socialService.postFacebook(campaign);
-        }
+        // =========================
+        // CREATE YOUTUBE SHORT
+        // =========================
 
-        if (instagram) {
-            await socialService.postInstagram(campaign);
-        }
+        const imagePath = path.join(
+            __dirname,
+            "../uploads",
+            campaign.image
+        );
 
-        if (twitter) {
-            await socialService.postTwitter(campaign);
-        }
+        const videoPath = path.join(
+            __dirname,
+            "../uploads",
+            `short_${campaign.id}.mp4`
+        );
+
+        console.log(
+            "Creating YouTube Short..."
+        );
+
+        await shortService.createShort(
+            imagePath,
+            videoPath
+        );
+
+
+        // =========================
+        // AUTO POST EVERYWHERE
+        // =========================
+
+        console.log("Posting to Facebook...");
+        await socialService.postFacebook(
+            campaign
+        );
+
+        console.log("Posting to Instagram...");
+        await socialService.postInstagram(
+            campaign
+        );
+
+        console.log("Posting to Twitter...");
+        await socialService.postTwitter(
+            campaign
+        );
+
+        console.log(
+            "Posting to YouTube Short..."
+        );
+        await socialService.postYouTube(
+            campaign,
+            videoPath
+        );
+
 
         res.json({
             success: true,
-            message: "Campaign approved & posted"
+            message:
+                "Campaign auto posted everywhere"
         });
 
     } catch (error) {
@@ -116,13 +162,13 @@ exports.approveCampaign = async (req, res) => {
 
         res.status(500).json({
             success: false,
-            message: "Error approving"
+            message:
+                "Error approving campaign"
         });
 
     }
 
 };
-
 // =====================
 // Reject Campaign
 // =====================
