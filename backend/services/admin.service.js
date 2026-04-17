@@ -81,3 +81,17 @@ exports.rejectCampaign = async (id) => {
     return await adminRepository.rejectCampaign(id);
 
 };
+
+
+
+exports.deleteCampaign = async (id) => {
+
+    const campaign = await adminRepository.getCampaignById(id);
+
+    if (!campaign) {
+        throw new Error("Campaign not found");
+    }
+
+    await adminRepository.deleteCampaign(id);
+
+};

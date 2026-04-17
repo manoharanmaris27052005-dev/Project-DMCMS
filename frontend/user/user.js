@@ -1,4 +1,4 @@
-const API = "http://localhost:5001/api";
+const API = window.location.origin + "/api";
 
 
 // ======================================
@@ -9,11 +9,9 @@ async function loadCampaigns() {
     try {
 
         const res = await fetch(API + "/user/campaigns");
-
         const campaigns = await res.json();
 
         const container = document.getElementById("campaigns");
-
         container.innerHTML = "";
 
         campaigns.forEach(c => {
@@ -25,7 +23,7 @@ async function loadCampaigns() {
 <div class="card h-100 shadow-sm border-0">
 
 <img 
-src="http://localhost:5001/uploads/${c.image}" 
+src="${window.location.origin}/uploads/${c.image}"
 class="card-img-top"
 style="height:200px;object-fit:cover;"
 >
@@ -66,9 +64,7 @@ Buy Campaign
         });
 
 
-        // ======================================
-        // Scroll To Campaign
-        // ======================================
+        // Scroll to Campaign
         const params = new URLSearchParams(window.location.search);
         const campaignId = params.get("campaign");
 
@@ -105,10 +101,20 @@ Buy Campaign
 // ======================================
 async function getRazorpayKey() {
 
-    const res = await fetch(API + "/payment/razorpay-key");
-    const data = await res.json();
+    try {
 
-    return data.key;
+        const res = await fetch(API + "/payment/razorpay-key");
+        const data = await res.json();
+
+        console.log("Razorpay Key:", data.key);
+
+        return data.key;
+
+    } catch (error) {
+
+        console.log("Key Fetch Error", error);
+
+    }
 
 }
 
@@ -120,6 +126,8 @@ async function getRazorpayKey() {
 async function buyCampaign(id, amount) {
 
     try {
+
+        console.log("Buying Campaign:", id, amount);
 
         // Create Order
         const orderRes = await fetch(API + "/payment/create-order", {
@@ -138,9 +146,22 @@ async function buyCampaign(id, amount) {
 
         const order = await orderRes.json();
 
+        console.log("Full Order:", order);
+        console.log("Order ID:", order.id);
+        console.log("Amount:", order.amount);
+
 
         // Get Razorpay Key
         const key = await getRazorpayKey();
+
+
+        // Safety Check
+        if (!order || !order.id) {
+
+            alert("Order creation failed");
+            return;
+
+        }
 
 
         // Razorpay Options
@@ -158,15 +179,22 @@ async function buyCampaign(id, amount) {
 
             order_id: order.id,
 
+            prefill: {
+                name: "Customer",
+                email: "customer@example.com",
+                contact: "9999999999"
+            },
+
             theme: {
                 color: "#0d6efd"
             },
 
             handler: async function (response) {
 
+                console.log("Payment Response:", response);
+
                 try {
 
-                    // Verify Payment
                     const verifyRes = await fetch(API + "/payment/verify", {
 
                         method: "POST",
@@ -188,10 +216,11 @@ async function buyCampaign(id, amount) {
 
                     const result = await verifyRes.json();
 
+                    console.log("Verify Result:", result);
+
                     if (result.success) {
 
                         alert("Payment Successful 🎉");
-
                         window.location.reload();
 
                     } else {
@@ -206,6 +235,12 @@ async function buyCampaign(id, amount) {
 
                 }
 
+            },
+
+            modal: {
+                ondismiss: function () {
+                    console.log("Payment cancelled");
+                }
             }
 
         };

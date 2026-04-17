@@ -1,4 +1,4 @@
-const API = "http://localhost:5001/api/admin";
+const API = window.API.ADMIN;
 
 async function loadDashboard() {
 

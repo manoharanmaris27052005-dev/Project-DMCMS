@@ -60,5 +60,14 @@ router.put(
     adminController.rejectCampaign
 );
 
+// =====================
+// Delete Campaign
+// =====================
+router.delete(
+    "/campaigns/:id",
+    authMiddleware,
+    adminMiddleware,
+    adminController.deleteCampaign
+);
 
 module.exports = router;

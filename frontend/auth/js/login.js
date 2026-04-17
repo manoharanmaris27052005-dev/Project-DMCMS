@@ -1,4 +1,4 @@
-const API = "http://localhost:5001/api/auth";
+const API = window.API.AUTH;
 
 const role = document.getElementById("role");
 const email = document.getElementById("email");
@@ -28,7 +28,7 @@ function validateRole() {
 
 function validateEmail() {
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+   const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 
     if (!email.value) {
         showError(email, "emailError", "Email required")
@@ -44,22 +44,42 @@ function validateEmail() {
     return true
 
 }
-
 function validatePassword() {
 
+    const passwordRegex = /^[A-Z][A-Za-z\d@$!%*?&]{7,}$/;
+
     if (!password.value) {
-        showError(password, "passwordError", "Password required")
+        showError(password, "passwordError", "Password is required")
         return false
     }
 
-    if (password.value.length < 6) {
-        showError(password, "passwordError", "Min 6 characters")
+    if (password.value.length < 8) {
+        showError(password, "passwordError", "Password must be at least 8 characters")
+        return false
+    }
+
+    if (!/^[A-Z]/.test(password.value)) {
+        showError(password, "passwordError", "First letter must be uppercase")
+        return false
+    }
+
+    if (!/[a-z]/.test(password.value)) {
+        showError(password, "passwordError", "Must include at least one lowercase letter")
+        return false
+    }
+
+    if (!/\d/.test(password.value)) {
+        showError(password, "passwordError", "Must include at least one number")
+        return false
+    }
+
+    if (!/[@$!%*?&]/.test(password.value)) {
+        showError(password, "passwordError", "Must include at least one special character")
         return false
     }
 
     clearError(password, "passwordError")
     return true
-
 }
 
 

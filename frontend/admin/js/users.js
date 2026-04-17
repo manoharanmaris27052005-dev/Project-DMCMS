@@ -1,39 +1,39 @@
-const API = "http://localhost:5001/api/admin";
+const API = window.API.ADMIN;
 
 async function loadUsers() {
 
-try {
+    try {
 
-const token = localStorage.getItem("token");
+        const token = localStorage.getItem("token");
 
-if (!token) {
-window.location.href = "../login.html";
-return;
-}
+        if (!token) {
+            window.location.href = "../login.html";
+            return;
+        }
 
-const res = await fetch(`${API}/users`, {
-headers: {
-Authorization: `Bearer ${token}`
-}
-});
+        const res = await fetch(`${API}/users`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
 
-if (res.status === 401) {
-localStorage.removeItem("token");
-window.location.href = "../login.html";
-return;
-}
+        if (res.status === 401) {
+            localStorage.removeItem("token");
+            window.location.href = "../login.html";
+            return;
+        }
 
-const data = await res.json();
+        const data = await res.json();
 
-console.log("Users API Response:", data);
+        console.log("Users API Response:", data);
 
-const users = data.data || [];
+        const users = data.data || [];
 
-let html = "";
+        let html = "";
 
-users.forEach(user => {
+        users.forEach(user => {
 
-html += `
+            html += `
 
 <tr>
 <td>${user.id}</td>
@@ -64,13 +64,13 @@ ${user.status ? 'Active' : 'Inactive'}
 
 `;
 
-});
+        });
 
-document.getElementById("usersTable").innerHTML = html;
+        document.getElementById("usersTable").innerHTML = html;
 
-} catch (err) {
-console.error("Users Load Error:", err);
-}
+    } catch (err) {
+        console.error("Users Load Error:", err);
+    }
 
 }
 

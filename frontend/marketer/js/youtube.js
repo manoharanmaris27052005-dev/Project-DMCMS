@@ -17,7 +17,7 @@ function setValue(id, value) {
 async function loadYoutube(){
 
 const res = await fetch(
-`http://localhost:5001/api/marketer/dashboard/${marketerId}`,
+`${window.API.MARKETER}/dashboard/${marketerId}`,
 {
 headers:{
 Authorization:`Bearer ${token}`,
@@ -86,9 +86,7 @@ ${campaign.yt_views || 0}
 ${campaign.yt_likes || 0}
 </td>
 
-<td class="fw-semibold text-danger">
-${campaign.yt_shares || 0}
-</td>
+
 
 <td class="fw-semibold text-danger">
 ${campaign.yt_comments || 0}

@@ -12,14 +12,15 @@ exports.createOrder = async (req, res) => {
         const { amount } = req.body;
 
         const options = {
-
-            amount: amount * 100,
+            amount: Number(amount) * 100,
             currency: "INR",
-            receipt: "receipt_" + Date.now()
-
+            receipt: "receipt_" + Date.now(),
+            payment_capture: 1
         };
 
         const order = await razorpay.orders.create(options);
+
+        console.log("Created Order:", order);
 
         res.json(order);
 
@@ -36,15 +37,16 @@ exports.createOrder = async (req, res) => {
 }
 
 
-
 // ===============================
 // Get Razorpay Key
 // ===============================
 exports.getKey = (req, res) => {
 
-    res.json({
-        key: process.env.RAZORPAY_KEY_ID
-    })
+console.log("Sending Razor Key:", process.env.RAZORPAY_KEY_ID);
+
+res.json({
+key: process.env.RAZORPAY_KEY_ID
+})
 
 }
 

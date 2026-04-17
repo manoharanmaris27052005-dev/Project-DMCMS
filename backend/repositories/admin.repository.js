@@ -62,13 +62,17 @@ ORDER BY created_at DESC
 
 exports.getCampaigns = async () => {
 
-    const [rows] = await db.execute(`
+const [rows] = await db.execute(`
 SELECT 
 c.id,
 c.campaign_name,
+c.description,
+c.image,
 c.price,
 c.status,
 c.created_at,
+c.expiry_date,
+c.target_audience,
 u.first_name,
 u.last_name
 FROM campaigns c
@@ -77,7 +81,7 @@ ON c.marketer_id = u.id
 ORDER BY c.created_at DESC
 `);
 
-    return rows;
+return rows;
 
 };
 
@@ -108,6 +112,15 @@ exports.rejectCampaign = async (id) => {
 
     await db.execute(
         "UPDATE campaigns SET status = 'rejected' WHERE id = ?",
+        [id]
+    );
+
+};
+
+exports.deleteCampaign = async (id) => {
+
+    await db.execute(
+        "DELETE FROM campaigns WHERE id = ?",
         [id]
     );
 

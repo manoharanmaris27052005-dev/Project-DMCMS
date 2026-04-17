@@ -20,105 +20,105 @@ function setValue(id, value) {
 
 async function loadDashboard() {
 
-try{
+    try {
 
-    console.log("User:", user);
-    console.log("Token:", token);
+        console.log("User:", user);
+        console.log("Token:", token);
 
-    const res = await fetch(
-        `http://localhost:5001/api/marketer/dashboard/${marketerId}`,
-        {
-            headers: {
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": "application/json"
+        const res = await fetch(
+            `${window.API.MARKETER}/dashboard/${marketerId}`,
+            {
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
             }
+        );
+
+        const data = await res.json();
+
+        console.log("Dashboard Data:", data);
+
+
+        /* Overview */
+
+        setValue("totalCampaigns", data.totalCampaigns);
+        setValue("approved", data.approved);
+        setValue("pending", data.pending);
+        setValue("rejected", data.rejected);
+        setValue("expired", data.expired);
+
+
+        /* Facebook */
+
+        setValue("fb_views", data.views);
+        setValue("fb_clicks", data.clicks);
+        setValue("fb_likes", data.likes);
+        setValue("fb_shares", data.shares);
+        setValue("fb_comments", data.comments);
+
+
+        /* Instagram */
+
+        setValue("insta_views", data.insta_views);
+        setValue("insta_likes", data.insta_likes);
+        setValue("insta_shares", data.insta_shares);
+        setValue("insta_comments", data.insta_comments);
+
+
+        /* YouTube */
+
+        setValue("yt_views", data.yt_views);
+        setValue("yt_likes", data.yt_likes);
+        setValue("yt_comments", data.yt_comments);
+        setValue("yt_shares", data.yt_shares);
+
+
+        /* Twitter */
+
+        setValue("tw_views", data.tw_views);
+        setValue("tw_likes", data.tw_likes);
+        setValue("tw_comments", data.tw_comments);
+        setValue("tw_shares", data.tw_shares);
+
+
+        /* Table */
+
+        if (data.campaigns) {
+
+            if (document.getElementById("fb_views")) {
+                loadFacebookTable(data.campaigns);
+            }
+
+            else if (document.getElementById("insta_views")) {
+                loadInstagramTable(data.campaigns);
+            }
+
+            else if (document.getElementById("yt_views")) {
+                loadYoutubeTable(data.campaigns);
+            }
+
+            else if (document.getElementById("tw_views")) {
+                loadTwitterTable(data.campaigns);
+            }
+
+            else {
+                loadTable(data.campaigns);
+            }
+
         }
-    );
 
-    const data = await res.json();
+        // IMPORTANT FOR PUPPETEER
+        window.dashboardLoaded = true;
 
-    console.log("Dashboard Data:", data);
+    } catch (error) {
 
+        console.error("Dashboard Load Error:", error);
 
-    /* Overview */
-
-    setValue("totalCampaigns", data.totalCampaigns);
-    setValue("approved", data.approved);
-    setValue("pending", data.pending);
-    setValue("rejected", data.rejected);
-    setValue("expired", data.expired);
-
-
-    /* Facebook */
-
-    setValue("fb_views", data.views);
-    setValue("fb_clicks", data.clicks);
-    setValue("fb_likes", data.likes);
-    setValue("fb_shares", data.shares);
-    setValue("fb_comments", data.comments);
-
-
-    /* Instagram */
-
-    setValue("insta_views", data.insta_views);
-    setValue("insta_likes", data.insta_likes);
-    setValue("insta_shares", data.insta_shares);
-    setValue("insta_comments", data.insta_comments);
-
-
-    /* YouTube */
-
-    setValue("yt_views", data.yt_views);
-    setValue("yt_likes", data.yt_likes);
-    setValue("yt_comments", data.yt_comments);
-    setValue("yt_shares", data.yt_shares);
-
-
-    /* Twitter */
-
-    setValue("tw_views", data.tw_views);
-    setValue("tw_likes", data.tw_likes);
-    setValue("tw_comments", data.tw_comments);
-    setValue("tw_shares", data.tw_shares);
-
-
-    /* Table */
-
-    if (data.campaigns) {
-
-        if (document.getElementById("fb_views")) {
-            loadFacebookTable(data.campaigns);
-        }
-
-        else if (document.getElementById("insta_views")) {
-            loadInstagramTable(data.campaigns);
-        }
-
-        else if (document.getElementById("yt_views")) {
-            loadYoutubeTable(data.campaigns);
-        }
-
-        else if (document.getElementById("tw_views")) {
-            loadTwitterTable(data.campaigns);
-        }
-
-        else {
-            loadTable(data.campaigns);
-        }
+        // avoid puppeteer timeout
+        window.dashboardLoaded = true;
 
     }
-
-    // IMPORTANT FOR PUPPETEER
-    window.dashboardLoaded = true;
-
-}catch(error){
-
-    console.error("Dashboard Load Error:", error);
-
-    // avoid puppeteer timeout
-    window.dashboardLoaded = true;
-
-}
 
 }
 
@@ -227,9 +227,7 @@ ${campaign.clicks || 0}
 ${campaign.likes || 0}
 </td>
 
-<td class="text-success fw-semibold">
-${campaign.shares || 0}
-</td>
+
 
 <td class="text-info fw-semibold">
 ${campaign.comments || 0}
@@ -244,15 +242,15 @@ ${campaign.comments || 0}
 }
 function loadInstagramTable(campaigns) {
 
-const table = document.getElementById("campaignTable");
+    const table = document.getElementById("campaignTable");
 
-if (!table) return;
+    if (!table) return;
 
-table.innerHTML = "";
+    table.innerHTML = "";
 
-campaigns.forEach(campaign => {
+    campaigns.forEach(campaign => {
 
-table.innerHTML += `
+        table.innerHTML += `
 
 <tr>
 
@@ -278,21 +276,21 @@ ${campaign.insta_comments || 0}
 
 `;
 
-});
+    });
 
 }
 
 function loadYoutubeTable(campaigns) {
 
-const table = document.getElementById("campaignTable");
+    const table = document.getElementById("campaignTable");
 
-if (!table) return;
+    if (!table) return;
 
-table.innerHTML = "";
+    table.innerHTML = "";
 
-campaigns.forEach(campaign => {
+    campaigns.forEach(campaign => {
 
-table.innerHTML += `
+        table.innerHTML += `
 
 <tr>
 
@@ -318,21 +316,21 @@ ${campaign.yt_comments || 0}
 
 `;
 
-});
+    });
 
 }
 
 function loadTwitterTable(campaigns) {
 
-const table = document.getElementById("campaignTable");
+    const table = document.getElementById("campaignTable");
 
-if (!table) return;
+    if (!table) return;
 
-table.innerHTML = "";
+    table.innerHTML = "";
 
-campaigns.forEach(campaign => {
+    campaigns.forEach(campaign => {
 
-table.innerHTML += `
+        table.innerHTML += `
 
 <tr>
 
@@ -358,15 +356,22 @@ ${campaign.tw_comments || 0}
 
 `;
 
-});
+    });
 
 }
 async function downloadFullReport() {
 
+    const modal = new bootstrap.Modal(document.getElementById('reportModal'));
+
+    document.getElementById("reportLoading").style.display = "block";
+    document.getElementById("reportSuccess").style.display = "none";
+
+    modal.show();
+
     try {
 
         const res = await fetch(
-            "http://localhost:5001/api/report/dashboard-report",
+            `${window.API.BASE}/api/report/dashboard-report`,
             {
                 method: "POST",
                 headers: {
@@ -393,12 +398,21 @@ async function downloadFullReport() {
 
         document.body.appendChild(a);
         a.click();
-
         a.remove();
+
+        // Show Success
+        document.getElementById("reportLoading").style.display = "none";
+        document.getElementById("reportSuccess").style.display = "block";
+
+        setTimeout(() => {
+            modal.hide();
+        }, 2000);
 
     } catch (error) {
 
         console.error("Download failed:", error);
+
+        modal.hide();
         alert("Failed to download report");
 
     }
@@ -406,11 +420,10 @@ async function downloadFullReport() {
 }
 
 
-
 async function downloadCampaign(id) {
 
     const res = await fetch(
-        "http://localhost:5001/api/report/campaign-report",
+        `${window.API.BASE}/api/report/campaign-report`,
         {
             method: "POST",
             headers: {

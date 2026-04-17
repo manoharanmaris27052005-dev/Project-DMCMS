@@ -6,8 +6,10 @@ exports.generateDashboardReport = async (req, res) => {
 
     try {
 
-        const { token, marketerId } = req.body;
-
+        const token = req.headers.authorization?.split(" ")[1];
+        const marketerId = req.body.marketerId;
+        console.log("TOKEN:", token);
+        console.log("MARKETER:", marketerId);
         const browser = await puppeteer.launch({
             headless: "new",
             args: [
@@ -22,10 +24,11 @@ exports.generateDashboardReport = async (req, res) => {
             "facebook.html",
             "instagram.html",
             "youtube.html",
-            "twitter.html"
         ];
 
         const merger = new PDFMerger();
+
+        const BASE_URL = "https://nondiffused-octagonally-soo.ngrok-free.dev/marketer/dashboard";
 
         for (const file of pages) {
 
@@ -34,32 +37,42 @@ exports.generateDashboardReport = async (req, res) => {
             const page = await browser.newPage();
 
             await page.evaluateOnNewDocument((token, marketerId) => {
-
                 localStorage.setItem("token", token);
                 localStorage.setItem("user", JSON.stringify({ id: marketerId }));
-
             }, token, marketerId);
 
             await page.goto(
-                `http://127.0.0.1:5500/frontend/marketer/dashboard/${file}`,
+                `${BASE_URL}/${file}`,
                 { waitUntil: "networkidle0" }
             );
 
-            await new Promise(resolve => setTimeout(resolve, 2000));
+            // wait for page structure
+            await page.waitForSelector("body");
 
-            console.log("Creating PDF:", file);
+            // wait for your data element (more reliable)
+            await page.waitForSelector("#totalCampaigns", {
+                timeout: 60000
+            });
+
+            // extra buffer for charts/UI
+            await new Promise(r => setTimeout(r, 3000));
+
+            // small UI delay
+            await new Promise(r => setTimeout(r, 1000));
+
+            // hide unwanted elements
+            await page.evaluate(() => {
+                document.querySelectorAll(".pdf-hide")
+                    .forEach(el => el.style.display = "none");
+            });
 
             const pdfBuffer = await page.pdf({
                 format: "A4",
                 printBackground: true
             });
 
-            console.log("PDF Created:", file);
-
             await merger.add(pdfBuffer);
-
             await page.close();
-
         }
 
         await browser.close();
@@ -74,12 +87,9 @@ exports.generateDashboardReport = async (req, res) => {
         res.send(finalPdf);
 
     } catch (err) {
-
         console.log("Dashboard PDF Error:", err);
         res.status(500).send("PDF Error");
-
     }
-
 };
 exports.generateCampaignReport = async (req, res) => {
 

@@ -3,6 +3,7 @@ const socialService = require("../services/social.service");
 const shortService = require("../services/shoer.service");
 const path = require("path");
 
+
 // =====================
 // Dashboard
 // =====================
@@ -123,7 +124,7 @@ exports.approveCampaign = async (req, res) => {
 
 
         // =========================
-        // AUTO POST EVERYWHERE
+        // AUTO POST
         // =========================
 
         console.log("Posting to Facebook...");
@@ -131,19 +132,17 @@ exports.approveCampaign = async (req, res) => {
             campaign
         );
 
+
         console.log("Posting to Instagram...");
         await socialService.postInstagram(
             campaign
         );
 
-        console.log("Posting to Twitter...");
-        await socialService.postTwitter(
-            campaign
-        );
 
         console.log(
             "Posting to YouTube Short..."
         );
+
         await socialService.postYouTube(
             campaign,
             videoPath
@@ -153,12 +152,12 @@ exports.approveCampaign = async (req, res) => {
         res.json({
             success: true,
             message:
-                "Campaign auto posted everywhere"
+                "Campaign auto posted successfully"
         });
 
     } catch (error) {
 
-        console.log(error);
+        console.log("Approve Campaign Error:", error);
 
         res.status(500).json({
             success: false,
@@ -169,6 +168,8 @@ exports.approveCampaign = async (req, res) => {
     }
 
 };
+
+
 // =====================
 // Reject Campaign
 // =====================
@@ -191,5 +192,24 @@ exports.rejectCampaign = async (req, res) => {
         });
 
     }
+};
 
+exports.deleteCampaign = async (req, res) => {
+    try {
+
+        const id = req.params.id;
+
+        await adminService.deleteCampaign(id);
+
+        res.json({
+            success: true,
+            message: "Campaign deleted successfully"
+        });
+
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: err.message
+        });
+    }
 };
