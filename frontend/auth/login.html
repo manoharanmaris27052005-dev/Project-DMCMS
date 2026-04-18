@@ -93,39 +93,37 @@
 
             <!-- Password -->
 
-            <div class="mb-3">
+<div class="mb-3">
 
-                <label class="form-label">Password</label>
+    <label class="form-label">Password</label>
 
-                <div class="input-group">
+    <div class="input-group">
 
-                    <span class="input-group-text">
-                        <i class="bi bi-lock"></i>
-                    </span>
+        <span class="input-group-text">
+            <i class="bi bi-lock"></i>
+        </span>
 
-                    <input id="password" type="password" class="form-control" placeholder="Enter password">
+        <input id="password" type="password" class="form-control" placeholder="Enter password">
 
-                </div>
+        <!-- Eye Icon -->
+        <span class="input-group-text" style="cursor: pointer;" onclick="togglePassword()">
+            <i id="eyeIcon" class="bi bi-eye"></i>
+        </span>
 
-                <small class="text-danger error" id="passwordError"></small>
+    </div>
 
-            </div>
+    <small class="text-danger error" id="passwordError"></small>
+
+</div>
 
 
             <!-- Remember -->
 
             <div class="d-flex justify-content-between mb-3">
 
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox">
-                    <label class="form-check-label">
-                        Remember me
-                    </label>
-                </div>
 
-                <a href="#" class="text-decoration-none">
-                    Forgot password?
-                </a>
+
+
 
             </div>
 
