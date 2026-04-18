@@ -2,20 +2,29 @@ const puppeteer = require("puppeteer");
 const PDFMerger = require("pdf-merger-js").default;
 
 
+/* =========================
+   DASHBOARD REPORT
+========================= */
 exports.generateDashboardReport = async (req, res) => {
+
+    let browser;
 
     try {
 
         const token = req.headers.authorization?.split(" ")[1];
         const marketerId = req.body.marketerId;
-        console.log("TOKEN:", token);
-        console.log("MARKETER:", marketerId);
-        const browser = await puppeteer.launch({
-            headless: "new",
+
+        if (!token) {
+            return res.status(401).send("Unauthorized");
+        }
+
+        browser = await puppeteer.launch({
+            headless: true,
             args: [
                 "--no-sandbox",
                 "--disable-setuid-sandbox",
-                "--disable-dev-shm-usage"
+                "--disable-dev-shm-usage",
+                "--disable-gpu"
             ]
         });
 
@@ -28,39 +37,38 @@ exports.generateDashboardReport = async (req, res) => {
 
         const merger = new PDFMerger();
 
-        const BASE_URL = "https://nondiffused-octagonally-soo.ngrok-free.dev/marketer/dashboard";
+        const BASE_URL = process.env.FRONTEND_URL
+            ? `${process.env.FRONTEND_URL}/marketer/dashboard`
+            : "http://localhost:5500/frontend/marketer/dashboard";
 
         for (const file of pages) {
 
-            console.log("Generating PDF for:", file);
-
             const page = await browser.newPage();
 
+            await page.setExtraHTTPHeaders({
+                "ngrok-skip-browser-warning": "true"
+            });
+
+            // inject auth
             await page.evaluateOnNewDocument((token, marketerId) => {
+                localStorage.clear();
                 localStorage.setItem("token", token);
                 localStorage.setItem("user", JSON.stringify({ id: marketerId }));
             }, token, marketerId);
 
-            await page.goto(
-                `${BASE_URL}/${file}`,
-                { waitUntil: "networkidle0" }
-            );
+            console.log("Opening:", `${BASE_URL}/${file}`);
 
-            // wait for page structure
-            await page.waitForSelector("body");
-
-            // wait for your data element (more reliable)
-            await page.waitForSelector("#totalCampaigns", {
-                timeout: 60000
+            await page.goto(`${BASE_URL}/${file}`, {
+                waitUntil: "networkidle0"
             });
 
-            // extra buffer for charts/UI
-            await new Promise(r => setTimeout(r, 3000));
+            console.log("Final URL:", page.url());
 
-            // small UI delay
-            await new Promise(r => setTimeout(r, 1000));
+            // wait
+            await page.waitForSelector("body");
+            await new Promise(r => setTimeout(r, 4000));
 
-            // hide unwanted elements
+            // Hide UI elements
             await page.evaluate(() => {
                 document.querySelectorAll(".pdf-hide")
                     .forEach(el => el.style.display = "none");
@@ -75,90 +83,96 @@ exports.generateDashboardReport = async (req, res) => {
             await page.close();
         }
 
-        await browser.close();
-
         const finalPdf = await merger.saveAsBuffer();
 
         res.set({
             "Content-Type": "application/pdf",
-            "Content-Disposition": "attachment; filename=Marketer-Report.pdf"
+            "Content-Disposition": `attachment; filename=Marketer-Report-${Date.now()}.pdf`
         });
 
         res.send(finalPdf);
 
     } catch (err) {
+
         console.log("Dashboard PDF Error:", err);
         res.status(500).send("PDF Error");
+
+    } finally {
+
+        if (browser) await browser.close();
     }
 };
+
+
+/* =========================
+   CAMPAIGN REPORT
+========================= */
 exports.generateCampaignReport = async (req, res) => {
+
+    let browser;
 
     try {
 
-        const { campaignId, token, marketerId } = req.body;
+        const token = req.headers.authorization?.split(" ")[1];
+        const { campaignId, marketerId } = req.body;
 
-        const browser = await puppeteer.launch({
-            headless: "new",
+        if (!token) {
+            return res.status(401).send("Unauthorized");
+        }
+
+        browser = await puppeteer.launch({
+            headless: true,
             args: [
                 "--no-sandbox",
                 "--disable-setuid-sandbox",
-                "--disable-dev-shm-usage"
+                "--disable-dev-shm-usage",
+                "--disable-gpu"
             ]
         });
 
         const page = await browser.newPage();
 
         await page.evaluateOnNewDocument((token, marketerId) => {
-
+            localStorage.clear();
             localStorage.setItem("token", token);
             localStorage.setItem("user", JSON.stringify({ id: marketerId }));
-
         }, token, marketerId);
 
+        const BASE_URL = process.env.FRONTEND_URL
+            ? `${process.env.FRONTEND_URL}/marketer/dashboard`
+            : "http://localhost:5500/frontend/marketer/dashboard";
 
-        await page.goto(
-            "http://127.0.0.1:5500/frontend/marketer/dashboard/dashboard.html",
-            { waitUntil: "networkidle0" }
-        );
+        await page.goto(`${BASE_URL}/dashboard.html`, {
+            waitUntil: "networkidle0"
+        });
 
+        console.log("Campaign Page URL:", page.url());
 
-        // wait dashboard load
-        await page.waitForFunction(
-            () => window.dashboardLoaded === true,
-            { timeout: 60000 }
-        );
+        await page.waitForSelector("body");
 
+        // safe delay instead of waitForFunction
+        await new Promise(resolve => setTimeout(resolve, 3000));
 
-        // UI render delay
-        await new Promise(resolve => setTimeout(resolve, 1500));
-
-
-        // filter campaign
+        // Filter campaign safely
         await page.evaluate((campaignId) => {
 
             document.querySelectorAll("#campaignTable tr")
                 .forEach(row => {
-
-                    if (!row.innerText.includes(campaignId)) {
+                    if (!row.innerText.includes(String(campaignId))) {
                         row.style.display = "none";
                     }
-
                 });
 
         }, campaignId);
-
 
         const pdf = await page.pdf({
             format: "A4",
             printBackground: true
         });
 
-
-        await browser.close();
-
         res.set({
             "Content-Type": "application/pdf",
-            "Content-Disposition": "attachment; filename=campaign.pdf"
+            "Content-Disposition": `attachment; filename=Campaign-${campaignId}.pdf`
         });
 
         res.send(pdf);
@@ -168,6 +182,8 @@ exports.generateCampaignReport = async (req, res) => {
         console.log("Campaign PDF Error:", err);
         res.status(500).send("Campaign PDF Error");
 
-    }
+    } finally {
 
+        if (browser) await browser.close();
+    }
 };

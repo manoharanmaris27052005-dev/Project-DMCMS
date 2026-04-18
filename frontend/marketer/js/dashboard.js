@@ -361,34 +361,42 @@ ${campaign.tw_comments || 0}
 }
 async function downloadFullReport() {
 
-    const modal = new bootstrap.Modal(document.getElementById('reportModal'));
+    const modalEl = document.getElementById('reportModal');
+    const loadingEl = document.getElementById("reportLoading");
+    const successEl = document.getElementById("reportSuccess");
 
-    document.getElementById("reportLoading").style.display = "block";
-    document.getElementById("reportSuccess").style.display = "none";
+    const modal = new bootstrap.Modal(modalEl);
+
+    loadingEl.style.display = "block";
+    successEl.style.display = "none";
 
     modal.show();
 
     try {
 
         const res = await fetch(
-            `${window.API.BASE}/api/report/dashboard-report`,
+            `${window.API.REPORT}/dashboard-report`,  
             {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`  
                 },
                 body: JSON.stringify({
-                    token,
-                    marketerId: user.id
+                    marketerId: user.id              
                 })
             }
         );
 
         if (!res.ok) {
-            throw new Error("Failed to generate report");
+            throw new Error(`Failed (${res.status})`);
         }
 
         const blob = await res.blob();
+
+        if (!blob || blob.size === 0) {
+            throw new Error("Empty report received");
+        }
 
         const url = window.URL.createObjectURL(blob);
 
@@ -400,25 +408,22 @@ async function downloadFullReport() {
         a.click();
         a.remove();
 
-        // Show Success
-        document.getElementById("reportLoading").style.display = "none";
-        document.getElementById("reportSuccess").style.display = "block";
+        window.URL.revokeObjectURL(url);
 
-        setTimeout(() => {
-            modal.hide();
-        }, 2000);
+        loadingEl.style.display = "none";
+        successEl.style.display = "block";
+
+        setTimeout(() => modal.hide(), 2000);
 
     } catch (error) {
 
         console.error("Download failed:", error);
 
         modal.hide();
-        alert("Failed to download report");
+        alert(error.message || "Failed to download report");
 
     }
-
 }
-
 
 async function downloadCampaign(id) {
 
