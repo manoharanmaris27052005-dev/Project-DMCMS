@@ -180,9 +180,7 @@ ${totalClicks}
 ${totalLikes}
 </td>
 
-<td class="fw-bold text-success">
-${totalShares}
-</td>
+
 
 <td class="fw-bold text-info">
 ${totalComments}
@@ -264,9 +262,7 @@ ${campaign.insta_views || 0}
 ${campaign.insta_likes || 0}
 </td>
 
-<td class="text-success fw-semibold">
-${campaign.insta_shares || 0}
-</td>
+
 
 <td class="text-info fw-semibold">
 ${campaign.insta_comments || 0}
