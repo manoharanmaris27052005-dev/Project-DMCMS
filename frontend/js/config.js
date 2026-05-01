@@ -2,7 +2,7 @@ const BASE =
 window.location.hostname === "localhost" ||
 window.location.hostname === "127.0.0.1"
 ? "http://localhost:5001"
-: "https://nondiffused-octagonally-soo.ngrok-free.dev";
+: "https://unmethodizing-overelliptical-noah.ngrok-free.dev";
 
 window.API = {
 
